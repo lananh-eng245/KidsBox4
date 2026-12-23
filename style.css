@@ -118,6 +118,11 @@ main{max-width:1040px;margin:auto;padding:20px 16px 48px}
 .toks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:62px}
 .tok{background:var(--card);border:2px solid var(--bc,var(--line));box-shadow:0 3px 0 var(--bc,var(--line));border-radius:13px;padding:7px 15px;min-height:50px;min-width:50px;font-size:21px;font-weight:700}
 .tok.used{visibility:hidden}
+.line .tok,.toks .tok{touch-action:none}.line .tok{cursor:grab}
+.tok.drag{opacity:.25}.line .tok.drag{position:absolute;opacity:0}
+.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:0 10px 24px #00543f55}
+.ph{border:3px dashed var(--teal2);border-radius:13px;background:var(--tint)}
+.line:has(.ph){border-color:var(--teal2)}
 .slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .slots i{font-style:normal;width:44px;height:54px;border-bottom:4px solid var(--teal2);display:grid;place-items:center;font-size:30px;font-weight:700}
 .slots i.sp{border:0;width:16px}
