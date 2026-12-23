@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Kid's Box 4</title>
+<meta name="theme-color" content="#0b5d6b">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top"></header>
+<main id="app"><section class="lock">
+<img src="icon.svg" alt="">
+<h1>Kid's Box 4</h1>
+<p>Nhập mật khẩu để mở bài học.</p>
+<form id="lf"><label for="pw">Mật khẩu</label><input id="pw" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+<button class="go" type="submit">Mở bài học</button><p class="err" id="er" role="alert"></p></form>
+</section></main>
+<div id="bar" role="status" aria-live="polite"></div>
+<noscript>Trang này cần bật JavaScript.</noscript>
+<script>
+(() => {
+  const S = Uint8Array.from(atob('XWerOmh1Bfp9iYFgKMHlLA=='), c => c.charCodeAt(0)), N = 600000, E = new TextEncoder(), c = crypto.subtle, f = document.getElementById('lf'), pw = document.getElementById('pw'), er = document.getElementById('er'), btn = f.querySelector('button');
+  const el = new Audio(), get = async u => { const r = await fetch(u); if (!r.ok) throw Error(r.status); return r.arrayBuffer(); };
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); er.textContent = ''; btn.disabled = true; btn.textContent = 'Đang mở...';
+    el.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; el.play().catch(() => { });
+    let code, aes, mac;
+    try {
+      const file = await get('app.bin');
+      const b = await c.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: S, iterations: N }, await c.importKey('raw', E.encode(pw.value.trim()), 'PBKDF2', false, ['deriveBits']), 512);
+      aes = await c.importKey('raw', b.slice(0, 32), 'AES-GCM', false, ['decrypt']); mac = await c.importKey('raw', b.slice(32), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      code = new TextDecoder().decode(await open(file, aes));
+    } catch (x) { btn.disabled = false; btn.textContent = 'Mở bài học'; er.textContent = x.name === 'OperationError' ? 'Mật khẩu chưa đúng.' : 'Không tải được bài. Kiểm tra mạng rồi thử lại.'; pw.select(); return; }
+    pw.value = '';
+    const memo = new Map();
+    const lock = () => location.reload();
+    let idle; const wake = () => { clearTimeout(idle); idle = setTimeout(lock, 30 * 60e3); };
+    let seen = Date.now(); const touch = () => { seen = Date.now(); wake(); };
+    ['pointerdown', 'keydown'].forEach(n => addEventListener(n, touch)); wake();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - seen > 30 * 60e3) lock(); });
+    window.KB = { el, lock, audio(h) {
+      if (!memo.has(h)) {
+        const p = (async () => { const n = [...new Uint8Array(await c.sign('HMAC', mac, E.encode(h)))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24); return URL.createObjectURL(new Blob([await open(await get('a/' + n + '.bin'), aes)], { type: 'audio/mpeg' })); })();
+        memo.set(h, p); p.catch(() => memo.delete(h)); if (memo.size > 150) { const k = memo.keys().next().value; memo.get(k).then(u => URL.revokeObjectURL(u), () => { }); memo.delete(k); }
+      }
+      return memo.get(h);
+    } };
+    new Function(code)();
+  });
+  const open = (b, k) => c.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12));
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+})();
+</script>
+</body>
+</html>
