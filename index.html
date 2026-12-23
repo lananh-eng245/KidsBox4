@@ -7,7 +7,7 @@
 <title>Kid's Box 4</title>
 <meta name="theme-color" content="#007c5e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=my05t3gy">
+<link rel="stylesheet" href="style.css?v=my06lpy0">
 </head>
 <body>
 <header id="top"></header>
@@ -43,8 +43,8 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - seen > 30 * 60e3) lock(); });
     window.KB = { el, lock, audio(h) {
       if (!memo.has(h)) {
-        const p = (async () => { const n = [...new Uint8Array(await c.sign('HMAC', mac, E.encode(h)))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24); return URL.createObjectURL(new Blob([await open(await get('a/' + n + '.bin'), aes)], { type: 'audio/mpeg' })); })();
-        memo.set(h, p); p.catch(() => memo.delete(h)); if (memo.size > 150) { const k = memo.keys().next().value; memo.get(k).then(u => URL.revokeObjectURL(u), () => { }); memo.delete(k); }
+        const p = (async () => { const n = [...new Uint8Array(await c.sign('HMAC', mac, E.encode(h)))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 24); return URL.createObjectURL(new Blob([await open(await get('a/' + n + '.bin'), aes)], { type: h.startsWith('b/') ? 'image/webp' : 'audio/mpeg' })); })();
+        memo.set(h, p); p.catch(() => memo.delete(h)); if (memo.size > 500) { const k = memo.keys().next().value; memo.get(k).then(u => URL.revokeObjectURL(u), () => { }); memo.delete(k); }
       }
       return memo.get(h);
     } };
